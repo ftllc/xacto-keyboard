@@ -1,66 +1,72 @@
 <div align="center">
 
-<img src="Resources/AppIcon-1024.png" width="128" alt="Xacto Keyboard app icon">
+<a href="https://customdev.co"><img src="docs/banner.png" alt="Xacto Keyboard, a CustomDev Co. project" width="100%"></a>
 
-# 💡 Xacto Keyboard
+![macOS 13+](https://img.shields.io/badge/macOS-13%2B-black) ![Universal](https://img.shields.io/badge/Apple%20silicon%20%2B%20Intel-universal-ffb547) ![License MIT](https://img.shields.io/badge/license-MIT-blue) ![Free](https://img.shields.io/badge/price-free-c9a45c)
 
-**MacBook keyboard backlight control from the menu bar, with rules that do it for you.**
-
-![macOS 13+](https://img.shields.io/badge/macOS-13%2B-black) ![Universal](https://img.shields.io/badge/Apple%20silicon%20%2B%20Intel-universal-ffb547) ![License MIT](https://img.shields.io/badge/license-MIT-blue)
+**[Download the latest release](../../releases/latest)** · [Project page](https://customdev.co/projects/) · [CustomDev Co.](https://customdev.co)
 
 </div>
 
-The native successor to TransXacto Keyboard Control. No Hammerspoon, no System Settings clicking: it sets the backlight directly.
+A native menu bar app for the MacBook keyboard backlight: a slider and presets, global hotkeys, and **rules that run it for you**. It turns off when you step away and on when you type, saves battery, follows a schedule or the daylight, and remembers per-app levels.
+
+<p align="center">
+  <img src="docs/menu-dark.png" alt="Xacto Keyboard's menu in dark mode: a level meter at 100 percent, Your level slider at 50, presets Off to 100, the line 'Rule for Terminal', and Settings and Quit" width="320">
+  &nbsp;&nbsp;
+  <img src="docs/menu-light.png" alt="The menu in light mode at 50 percent" width="320">
+</p>
+
+The native successor to [TransXacto Keyboard Control](https://github.com/ftllc/transxacto-keyboard-control) (Hammerspoon). No Hammerspoon, and no clicking through System Settings: it sets the backlight directly.
 
 ## ✨ Features
-- **Slider and presets** (Off, 25, 50, 75, 100) in the menu bar, with smooth fades.
-- **Global hotkeys** (no Accessibility permission): ⌃⌥↑ brighter, ⌃⌥↓ dimmer, ⌃⌥0 off and back on. The modifiers can be changed.
-- **Off when you're away:** after N minutes without input, and back the moment you type.
+- **Slider + presets** (Off, 25, 50, 75, 100), smooth native fades, and a meter showing what the keys are at right now and *why*.
+- **Global hotkeys**, no Accessibility permission needed: **⌃⌥↑** brighter, **⌃⌥↓** dimmer, **⌃⌥0** off/on. The modifiers can be changed.
+- **Off when you're away:** after N minutes idle, and back the moment you type.
 - **Battery saver:** off on battery at or below X%.
-- **Schedule:** between set times, or by daylight (sunrise to sunset for your coordinates, calculated on the Mac).
-- **Follow the screen:** brighter keys when the screen is dim. Or hand control to **Apple's ambient-light auto-brightness** where the Mac has the sensor.
+- **Schedule:** between set times, or by daylight (sunrise to sunset, worked out on your Mac from coordinates you enter).
+- **Follow the screen:** brighter keys when the screen is dim. Or hand it to **Apple's ambient-light auto-brightness** where the Mac has the sensor.
 - **Per-app rules:** e.g. full in Terminal, off in Keynote. Add one from the menu while you're in the app.
-- **Your hand wins:** change the level by hand (in the app, with F5/F6 or in Control Center) and the rules pause for 30 minutes (configurable), or pause them for an hour, 4 hours or until tomorrow.
-- **Launch at login** (SMAppService) and a full **Settings** window.
-- Runs entirely on your Mac: no network, nothing collected.
+- **Your hand wins:** change it by hand (the app, F5/F6 or Control Center) and the rules pause for 30 minutes (adjustable), or pause them yourself.
+- **Open at login** and a full **Settings** window. Universal, no network access, nothing collected.
 
-## 🔄 Coming from the Hammerspoon version
-1. Quit Hammerspoon, or remove the TransXacto block from `~/.hammerspoon/init.lua` (look for "TransXacto Networks - Keyboard Brightness Control").
-2. Install Xacto Keyboard (below) and open it once. Its icon appears in the menu bar.
-3. Your old presets (Off, 50%, 100%) are buttons in the menu. It no longer opens System Settings or clicks its buttons.
-4. Optional: Settings > General > Open at login.
+## 📦 Install
+1. Download **XactoKeyboard-x.y.z.zip** (or the .dmg) from [Releases](../../releases/latest).
+2. Unzip and drag **Xacto Keyboard** into **Applications**.
+3. **The first time, right-click it and choose Open**, then **Open** again (current builds aren't notarized yet). If macOS still refuses: System Settings → Privacy & Security → **Open Anyway**.
+4. A light icon appears in the **menu bar** (there's no Dock icon). Click it, and use **Settings…** for the rules.
 
-## 📦 Install (test builds)
-Download the .zip or .dmg from the latest release, move **Xacto Keyboard** to Applications, then **right-click > Open** the first time (test builds aren't notarized yet).
+### Coming from the Hammerspoon version
+Quit Hammerspoon, or remove the TransXacto block from `~/.hammerspoon/init.lua`, so the two don't both run. Your old presets (Off, 50%, 100%) are buttons in the menu.
+
+## ⌨️ Hotkeys
+| Keys (default) | Does |
+|---|---|
+| ⌃⌥↑ | Brighter (next preset) |
+| ⌃⌥↓ | Dimmer (previous preset) |
+| ⌃⌥0 | Off / back on |
 
 ## 🔬 How it works
-macOS has no public API for the keyboard backlight. Xacto Keyboard uses CoreBrightness's private `KeyboardBrightnessClient`, loaded at runtime:
-- `copyKeyboardBacklightIDs` and `isKeyboardBuiltIn:` find the built-in keyboard;
+macOS has no public API for the keyboard backlight. Xacto Keyboard uses CoreBrightness's private `KeyboardBrightnessClient`, loaded at runtime, and checks every selector before using it:
+- `copyKeyboardBacklightIDs` / `isKeyboardBuiltIn:` find the keyboard;
 - `brightnessForKeyboard:` reads the level;
-- `setBrightness:fadeSpeed:commit:forKeyboard:` (or `setBrightness:forKeyboard:`) sets it;
+- `setBrightness:fadeSpeed:commit:forKeyboard:` sets it;
 - `enableAutoBrightness:forKeyboard:` switches Apple's ambient mode.
 
-Every selector is checked with `responds(to:)` before use. If a Mac has no backlit keyboard, or a future macOS changes the class, the app says so instead of crashing.
+On a Mac without a backlit keyboard, or if a future macOS changes the class, it says so instead of crashing. This is the same approach as [Lunar](https://github.com/alin23/Lunar) and [BetterOSD](https://github.com/zmlabs/better-osd). Because it uses private API, it's distributed here rather than on the Mac App Store.
 
-The same approach is used by open-source tools such as [Lunar](https://github.com/alin23/Lunar) (`Headers/KeyboardBrightnessClient.h`) and [BetterOSD](https://github.com/zmlabs/better-osd) (`Services/KeyboardBrightnessClient.swift`). The archived [mac-keyboard-brightness](https://github.com/pirate/mac-keyboard-brightness) covers the pre-2015 method.
-
-The screen brightness for "Follow the screen" comes from DisplayServices' `DisplayServicesGetBrightness`, as Lunar reads it. Idle time comes from `CGEventSource`, battery from IOKit power sources, and hotkeys from Carbon `RegisterEventHotKey`.
-
-Because it uses private API, it isn't eligible for the Mac App Store. It's distributed here on GitHub.
-
-## 🛠 Build
+## 🛠 Build from source
 ```sh
-swift test                  # rules engine, schedule, sunrise/sunset, settings
-scripts/package.sh          # universal .app, ad-hoc signed → dist/*.dmg and *.zip
-swift run XactoSnapshots    # renders the menu screens to PNGs and reports what the backlight driver found
+git clone https://github.com/ftllc/xacto-keyboard.git && cd xacto-keyboard
+swift test                  # rules engine, schedule, sunrise/sunset (checked against NOAA tables), settings
+scripts/package.sh          # universal app, ad-hoc signed → dist/XactoKeyboard-<version>.dmg and .zip
+swift run XactoSnapshots    # renders the menu to PNGs and reports what the backlight driver found
 ```
-CI builds on GitHub's macOS runner, and tags `v*` make a draft release.
+**Layout:** `Sources/XactoKit` (pure logic, unit-tested) · `Sources/XactoUI` (backlight driver, monitors, hotkeys, views) · `Sources/XactoKeyboard` (the app) · `Sources/XactoSnapshots` · `Tests/`.
 
-## 🧭 Layout
-- `Sources/XactoKit/`: pure logic (the rules engine, schedule, sun times, settings). Unit-tested.
-- `Sources/XactoUI/`: the backlight driver, system monitors, hotkeys and SwiftUI views.
-- `Sources/XactoKeyboard/`: the menu bar app.
-- `Sources/XactoSnapshots/`: offscreen screenshots plus a driver check.
+## 🙌 Credits
+- Built by [CustomDev Co.](https://customdev.co), a project division of FT LLC.
+- Grew out of TransXacto Keyboard Control by TransXacto Networks.
+- Prior art on the private backlight interface: Lunar, BetterOSD, mac-keyboard-brightness.
 
 ## 📄 License
-MIT © 2025 TransXacto Networks, © 2026 FT LLC.
+[MIT](LICENSE) © 2025 TransXacto Networks, © 2026 FT LLC.

@@ -2,9 +2,23 @@ import AppKit
 import SwiftUI
 import XactoKit
 
+/// Set by the snapshot tool: draw SwiftUI stand-ins for AppKit-backed controls (slider, menus, buttons), which an offscreen
+/// renderer can't draw. Never set in the app.
+public struct SnapshotModeKey: EnvironmentKey { public static let defaultValue = false }
+public extension EnvironmentValues { var snapshotMode: Bool { get { self[SnapshotModeKey.self] } set { self[SnapshotModeKey.self] = newValue } } }
+
+struct StandInButton: View {
+    let title: String
+    var body: some View {
+        Text(title).font(.callout).padding(.horizontal, 10).frame(minHeight: 24)
+            .background(RoundedRectangle(cornerRadius: 6).fill(Color.primary.opacity(0.09)))
+    }
+}
+
 /// The menu bar panel: the level, why it's at that level, presets, quick actions.
 public struct MenuView: View {
     @EnvironmentObject var model: KeyboardModel
+    @Environment(\.snapshotMode) private var snapshot
     public init() {}
 
     public var body: some View {
@@ -28,9 +42,19 @@ public struct MenuView: View {
             LevelBar(level: model.level)
 
             Text("Your level").font(.caption.weight(.semibold)).foregroundStyle(.secondary).padding(.top, 2)
-            Slider(value: Binding(get: { model.settings.baseLevel }, set: { model.setLevel($0) }), in: 0...1)
-                .accessibilityLabel("Your brightness")
-                .disabled(!model.available && model.unavailableReason != "Preview")
+            if snapshot {
+                GeometryReader { g in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(Color.primary.opacity(0.15)).frame(height: 4)
+                        Capsule().fill(Color.accentColor).frame(width: g.size.width * model.settings.baseLevel, height: 4)
+                        Circle().fill(.white).shadow(radius: 1).frame(width: 18, height: 18).offset(x: g.size.width * model.settings.baseLevel - 9)
+                    }.frame(maxHeight: .infinity)
+                }.frame(height: 22)
+            } else {
+                Slider(value: Binding(get: { model.settings.baseLevel }, set: { model.setLevel($0) }), in: 0...1)
+                    .accessibilityLabel("Your brightness")
+                    .disabled(!model.available && model.unavailableReason != "Preview")
+            }
 
             HStack(spacing: 6) {
                 ForEach(model.settings.presets, id: \.self) { p in
@@ -42,7 +66,9 @@ public struct MenuView: View {
                 Image(systemName: icon(for: model.reason)).foregroundStyle(.secondary).accessibilityHidden(true)
                 Text(model.reason.label).font(.callout).foregroundStyle(.secondary)
                 Spacer()
-                if model.rulesPausedUntil != nil || model.reason == .manualOverride {
+                if snapshot {
+                    Text(model.reason == .manualOverride ? "Resume rules" : "Pause rules ⌄").font(.callout).foregroundStyle(Color.accentColor)
+                } else if model.rulesPausedUntil != nil || model.reason == .manualOverride {
                     Button("Resume rules") { model.resumeRules() }.buttonStyle(.link).font(.callout)
                 } else {
                     Menu("Pause rules") {
@@ -63,7 +89,11 @@ public struct MenuView: View {
                     Spacer()
                     if let r = model.settings.appRules.first(where: { $0.bundleID == app.bundleID }) {
                         Text("\(Int(r.level * 100))% rule").font(.callout).foregroundStyle(.secondary)
-                        Button("Remove") { model.settings.appRules.removeAll { $0.bundleID == app.bundleID } }.buttonStyle(.link).font(.callout)
+                        if snapshot { Text("Remove").font(.callout).foregroundStyle(Color.accentColor) } else {
+                            Button("Remove") { model.settings.appRules.removeAll { $0.bundleID == app.bundleID } }.buttonStyle(.link).font(.callout)
+                        }
+                    } else if snapshot {
+                        Text("Always use \(Int((model.settings.baseLevel * 100).rounded()))% here").font(.callout).foregroundStyle(Color.accentColor)
                     } else {
                         Button("Always use \(Int((model.settings.baseLevel * 100).rounded()))% here") { model.addRuleForLastApp(level: model.settings.baseLevel) }
                             .buttonStyle(.link).font(.callout)
@@ -73,14 +103,18 @@ public struct MenuView: View {
 
             Divider()
             HStack {
-                Button("Settings…") { SettingsWindow.shared.show(model: model) }.keyboardShortcut(",")
+                if snapshot { StandInButton(title: "Settings…") } else {
+                    Button("Settings…") { SettingsWindow.shared.show(model: model) }.keyboardShortcut(",")
+                }
                 Spacer()
                 if model.settings.hotkeysEnabled {
                     Text("\(model.settings.hotkeyModifiers.symbols)↑ ↓ 0").font(.caption.monospaced()).foregroundStyle(.secondary)
                         .help("Brighter, dimmer, off/on")
                 }
                 Spacer()
-                Button("Quit") { NSApp.terminate(nil) }.keyboardShortcut("q")
+                if snapshot { StandInButton(title: "Quit") } else {
+                    Button("Quit") { NSApp.terminate(nil) }.keyboardShortcut("q")
+                }
             }
         }
         .padding(16)

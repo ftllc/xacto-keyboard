@@ -29,6 +29,9 @@ MainActor.assumeIsolated {
     for scheme in [ColorScheme.light, .dark] {
         let m1 = KeyboardModel(backlight: nil, settings: s); m1.preview(level: 0.5, reason: .manual, otherApp: ("com.apple.Safari", "Safari"))
         render(MenuView().environmentObject(m1), scheme: scheme, name: "menu-manual", dir: dir)
+        render(MenuView().environmentObject(m1).environment(\.snapshotMode, true), scheme: scheme, name: "readme-menu", dir: dir)
+        let m5 = KeyboardModel(backlight: nil, settings: s); m5.preview(level: 1, reason: .app("Terminal"), otherApp: ("com.apple.Terminal", "Terminal"))
+        render(MenuView().environmentObject(m5).environment(\.snapshotMode, true), scheme: scheme, name: "readme-menu-rule", dir: dir)
         let m2 = KeyboardModel(backlight: nil, settings: s); m2.preview(level: 1, reason: .app("Terminal"), otherApp: ("com.apple.Terminal", "Terminal"))
         render(MenuView().environmentObject(m2), scheme: scheme, name: "menu-app-rule", dir: dir)
         let m3 = KeyboardModel(backlight: nil, settings: s); m3.preview(level: 0, reason: .idle)

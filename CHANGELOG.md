@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [1.0.1] · 2026-12-25 · *Open Sesame* 🪟
+> Settings opens again from the menu bar.
+
+- "Settings…" opens our own window and brings the app forward (a menu-bar-only app can't rely on SwiftUI's Settings scene)
+
 ## [1.0.0] · 2026-12-25 · *Native* 💡
 > A native Swift rewrite of the Hammerspoon version: direct backlight control plus rules that run it for you.
 

@@ -24,7 +24,7 @@ jobs:
         env:
           BUILD: ${{ github.run_number }}
         run: |
-          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then export VERSION="${GITHUB_REF#refs/tags/v}"; else export VERSION="1.0.0"; fi
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then export VERSION="${GITHUB_REF#refs/tags/v}"; else export VERSION="1.0.1"; fi
           scripts/package.sh
       - name: Driver smoke test (runner Macs have no backlit keyboard, so this must fall back cleanly)
         run: |

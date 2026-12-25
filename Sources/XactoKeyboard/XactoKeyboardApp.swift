@@ -17,6 +17,7 @@ struct XactoKeyboardApp: App {
         }
         .menuBarExtraStyle(.window)
 
+        // ⌘, from the app menu still opens the same window (see SettingsWindow); the menu's "Settings…" uses it directly
         Settings {
             SettingsView().environmentObject(model)
         }

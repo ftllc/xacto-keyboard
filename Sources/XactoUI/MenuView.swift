@@ -73,7 +73,7 @@ public struct MenuView: View {
 
             Divider()
             HStack {
-                Button("Settings…") { openSettings() }.keyboardShortcut(",")
+                Button("Settings…") { SettingsWindow.shared.show(model: model) }.keyboardShortcut(",")
                 Spacer()
                 if model.settings.hotkeysEnabled {
                     Text("\(model.settings.hotkeyModifiers.symbols)↑ ↓ 0").font(.caption.monospaced()).foregroundStyle(.secondary)
@@ -136,12 +136,26 @@ struct PresetButton: View {
     }
 }
 
+/// The Settings window. A menu-bar-only app (LSUIElement) can't rely on SwiftUI's Settings scene or the
+/// showSettingsWindow: action (they often do nothing), so we keep our own window and bring the app forward first.
 @MainActor
-func openSettings() {
-    NSApp.activate(ignoringOtherApps: true)
-    if #available(macOS 14, *) {
-        NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
-    } else {
-        NSApp.sendAction(Selector(("showPreferencesWindow:")), to: nil, from: nil)
+public final class SettingsWindow {
+    public static let shared = SettingsWindow()
+    private var window: NSWindow?
+
+    public func show(model: KeyboardModel) {
+        if window == nil {
+            let host = NSHostingController(rootView: SettingsView().environmentObject(model))
+            let w = NSWindow(contentViewController: host)
+            w.title = "Xacto Keyboard Settings"
+            w.styleMask = [.titled, .closable, .miniaturizable]
+            w.isReleasedWhenClosed = false
+            w.setContentSize(NSSize(width: 520, height: 470))
+            w.center()
+            window = w
+        }
+        NSApp.activate(ignoringOtherApps: true)
+        window?.makeKeyAndOrderFront(nil)
+        window?.orderFrontRegardless()
     }
 }
